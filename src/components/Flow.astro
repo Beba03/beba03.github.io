@@ -1,0 +1,33 @@
+---
+import type { Step } from '../data/site';
+interface Props { name: string; steps: Step[] }
+const { name, steps } = Astro.props;
+---
+
+<section class="flow">
+  <h4>{name}</h4>
+  <ol role="list">
+    {steps.map((step) => (
+      <li><strong>{step.title}</strong><span>{step.note}</span></li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .flow + .flow { margin-top: 2.5rem; }
+  h4 { font-size: var(--text-m); margin-bottom: .75rem; }
+  ol { list-style: none; padding: 0; margin: 0; display: flex; gap: 40px; }
+  li {
+    position: relative; flex: 1 1 0; padding: 16px;
+    background: var(--clay); border-radius: var(--r-s); display: grid; align-content: start; gap: 4px;
+  }
+  li span { line-height: 1.4; text-wrap: balance; }
+  li + li::before {
+    content: ''; position: absolute; left: -31px; top: 50%; width: 22px; height: 9px; margin-top: -4px;
+    background: var(--ink); clip-path: polygon(0 40%, 66% 40%, 66% 0, 100% 50%, 66% 100%, 66% 60%, 0 60%);
+  }
+  @media (max-width: 760px) {
+    ol { flex-direction: column; gap: 36px; }
+    li + li::before { left: 16px; top: -23px; transform: rotate(90deg); }
+  }
+</style>

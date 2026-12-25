@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import { certifications } from '../data/site';
+---
+
+<section class="certs" id="certifications" aria-labelledby="certs-title">
+  <div class="wrap">
+    <h2 id="certs-title" class="big">Certified</h2>
+    <ul role="list">
+      {certifications.map((cert, i) => (
+        <li class="island">
+          <a href={cert.link} target="_blank" rel="noopener">
+            <Image src={cert.icon} alt="" width={i ? 72 : 128} densities={[1, 1.5, 2, 3]} quality={95} />
+            <span><strong>{cert.name}</strong><span>{cert.detail}, {cert.date}</span></span>
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11.5 4.5M6 4.5h5.5V10" /></svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .certs { padding-block: var(--section) 22rem; }
+  h2 { color: var(--stone); }
+  ul { list-style: none; padding: 0; margin: clamp(3.5rem, 6vw, 4.5rem) 0 0; display: grid; grid-template-columns: 1.15fr 1fr; gap: 3.5rem; }
+  li:first-child { grid-row: span 2; }
+  /* sandbanks: river.ts draws their shores; without it they are plain sand */
+  .island { border-radius: 64px; background: var(--clay); }
+  :global(.flowing) .island { background: none; }
+  a { position: relative; height: 100%; display: flex; align-items: center; gap: 1.75rem; padding: 2.75rem 4.5rem 2.75rem 3rem; border-radius: 64px; text-decoration: none; }
+  a > img { width: 72px; height: 72px; object-fit: contain; flex: none; }
+  a > span { display: grid; gap: .25rem; text-wrap: balance; }
+  strong { font-size: var(--text-l); line-height: 1.3; }
+  a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .16em; }
+  svg { position: absolute; top: 2.75rem; right: 2.75rem; transition: transform .2s var(--ease); }
+  a:hover svg { transform: translate(3px, -3px); }
+  li:first-child a { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 3rem; padding: 3.5rem; }
+  li:first-child img { width: 128px; height: 128px; }
+  li:first-child strong { font-size: var(--text-xl); line-height: 1; letter-spacing: -.02em; }
+  @media (max-width: 760px) {
+    .certs { padding-bottom: 14rem; }
+    ul { grid-template-columns: minmax(0, 1fr); gap: 2.75rem; }
+    a, li:first-child a { gap: 1.25rem; padding: 2.25rem 3.25rem 2.25rem 2.25rem; }
+    a > img { width: 56px; height: 56px; }
+    li:first-child img { width: 96px; height: 96px; }
+    svg { top: 2rem; right: 2rem; }
+  }
+</style>

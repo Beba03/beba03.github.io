@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import ChessBoard from './ChessBoard.astro';
+import type { Project } from '../data/site';
+
+interface Props {
+  project: Project;
+  /** Which way the wind carries the sand off. */
+  wind: 'left' | 'right';
+}
+const { project, wind } = Astro.props;
+const compact = Boolean(project.chess);
+---
+
+<figure class:list={['window', { compact }]}>
+  <a class="stage" data-bury={wind} href={project.link} target="_blank" rel="noopener" aria-label={`${project.linkLabel} (opens in a new tab)`} style={`background:${project.background}`}>
+    {project.chess && <ChessBoard />}
+    {project.shots.map((shot) => (
+      <span class="shot" data-fit={shot.fit}>
+        <Image
+          src={shot.image}
+          alt={shot.alt}
+          widths={[480, 800, shot.image.width].filter((w, n, all) => w <= shot.image.width && all.indexOf(w) === n)}
+          sizes="(max-width: 900px) 92vw, 760px"
+        />
+      </span>
+    ))}
+  </a>
+  <figcaption>{project.caption}</figcaption>
+</figure>
+
+<style>
+  .window { position: relative; margin: 0; }
+  .window.compact { width: min(100%, 520px); }
+  .stage {
+    position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 10;
+    border: 8px solid var(--ink); border-radius: var(--r-m); box-shadow: 0 1px 0 2px rgb(255 238 205 / .55), 0 26px 44px -18px rgb(66 34 10 / .6);
+  }
+  .compact .stage { aspect-ratio: 1; }
+  .shot { position: absolute; inset: 0; display: block; background: inherit; }
+  .shot:not(:first-child) { opacity: 0; visibility: hidden; }
+  .shot :global(img) { display: block; width: 100%; height: auto; }
+  .shot[data-fit='contain'] { display: grid; grid-template: 100% / 100%; place-items: center; }
+  .shot[data-fit='contain'] :global(img) { width: auto; max-width: 82%; height: auto; max-height: 88%; }
+  figcaption { margin-top: 16px; text-wrap: balance; }
+</style>

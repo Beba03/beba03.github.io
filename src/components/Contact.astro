@@ -1,0 +1,32 @@
+---
+import Speak from '../assets/speak.svg';
+import { person } from '../data/site';
+---
+
+<section class="contact wrap" id="contact">
+  <Speak class="glyph" aria-hidden="true" />
+  <h2>Let’s talk</h2>
+  <p>I’m looking for a graduate or junior software engineering role in full-stack, API or cloud development</p>
+  <a class="email" href={`mailto:${person.email}`}>{person.email}</a>
+  <div class="actions">
+    <button class="button needs-js" type="button" data-copy={person.email} aria-live="polite">Copy email</button>
+    <a class="button quiet" href={person.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+    <a class="button quiet" href={person.github} target="_blank" rel="noopener">GitHub</a>
+  </div>
+</section>
+
+<style>
+  .contact { padding-bottom: var(--section); } /* the bare shore above already keeps it apart */
+  /* The sign for speaking: a seated man with a hand to his mouth. It looks cut into the ground, with light catching the lower edge. */
+  .glyph {
+    height: clamp(112px, 13vw, 168px); margin-bottom: 1.5rem; overflow: visible;
+    fill: #4a2c0e; stroke: #4a2c0e; stroke-width: 3; filter: drop-shadow(0 1.5px 0 rgb(255 240 208 / .8));
+  }
+  h2 { font-size: clamp(3.75rem, 9vw, 8rem); line-height: .95; }
+  p { margin: 1.5rem 0 2rem; max-width: 34ch; font-size: var(--text-l); line-height: 1.5; }
+  .email {
+    display: inline-block; font-size: clamp(1.125rem, 3.4vw, 2rem); font-weight: 700;
+    text-underline-offset: .2em; overflow-wrap: anywhere;
+  }
+  .actions { margin-top: 2rem; }
+</style>

@@ -1,0 +1,19 @@
+---
+import Skills from './Skills.astro';
+import Certifications from './Certifications.astro';
+---
+
+<div class="nile">
+  <Skills />
+  <Certifications />
+</div>
+
+<style>
+  /* Until river.ts has drawn the water, or if it can't, plain deep water takes its place. */
+  .nile {
+    position: relative; z-index: 0; overflow: clip;
+    background: linear-gradient(transparent 15rem, #2c6a4e 21rem, var(--nile) 34rem calc(100% - 22rem), #2c6a4e calc(100% - 12rem), transparent calc(100% - 7rem));
+  }
+  .nile:global(.flowing) { background: none; }
+  .nile :global(.water) { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+</style>

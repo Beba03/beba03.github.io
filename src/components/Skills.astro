@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import red from '../assets/nile/felucca-red.webp';
+import wood from '../assets/nile/felucca-wood.webp';
+import green from '../assets/nile/felucca-green.webp';
+import ochre from '../assets/nile/felucca-ochre.webp';
+import { stack } from '../data/site';
+
+const boats = [red, wood, green, ochre];
+---
+
+<section class="skills" id="skills" aria-labelledby="skills-title">
+  <div class="wrap"><h2 id="skills-title" class="big">Skills</h2></div>
+  <div class="fleet">
+    <ul role="list">
+      {stack.map((item, i) => (
+        <li>
+          <span class="boat">
+            <Image src={boats[i % boats.length]} alt="" widths={[300, 560]} sizes="(max-width: 600px) 160px, 280px" draggable="false" />
+            <Image class="logo" src={item.icon} alt="" width={84} densities={[1, 1.5, 2, 3]} quality={95} draggable="false" />
+          </span>
+          <span class="name"><strong>{item.name}</strong>{item.note && <span>{item.note}</span>}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .skills { padding-top: var(--section); color: var(--stone); }
+  h2 { color: var(--ink); }
+  ul {
+    list-style: none; margin: 10rem auto 0; padding: 0 var(--gutter); max-width: 1360px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(170px, 42%), 1fr)); gap: 2.5rem 1.5rem;
+  }
+  .boat { position: relative; display: block; aspect-ratio: 960 / 1150; }
+  .boat > img:first-child { display: block; width: 100%; height: 100%; }
+  /* painted on the sail: the cloth shows through the colours */
+  .logo { position: absolute; left: 26.5%; top: 33.5%; width: 29%; height: 24.3%; object-fit: contain; mix-blend-mode: multiply; }
+  .name { display: grid; justify-items: center; line-height: 1.3; text-align: center; text-shadow: 0 0 2px #0a2c25, 0 0 8px #0a2c25, 0 1px 14px #0a2c25; }
+  .name strong { font-size: var(--text-l); }
+  @media (prefers-reduced-motion: no-preference) {
+    /* fleet.ts gives every boat its size and its course */
+    :global(.js) .fleet ul { position: relative; display: block; max-width: none; height: clamp(35rem, 84svh, 50rem); margin: 0; padding: 0; }
+    :global(.js) .fleet li { position: absolute; left: 0; top: 0; width: var(--size, 200px); visibility: hidden; pointer-events: none; }
+    :global(.js) .fleet.sailing li { visibility: visible; }
+    :global(.js) .fleet li::before {
+      content: ''; position: absolute; right: 8.7%; top: 79.1%; width: 229%; aspect-ratio: 1100 / 180; translate: 0 -50%;
+      background: url('../assets/nile/wake.webp') 0 0 / 100% 100%;
+    }
+    :global(.js) .fleet .boat { transform-origin: 50% 80%; animation: bob 4.6s ease-in-out infinite alternate; }
+    :global(.js) .fleet li:nth-child(3n) .boat { animation-delay: -1.7s; animation-duration: 5.4s; }
+    :global(.js) .fleet li:nth-child(3n + 1) .boat { animation-delay: -3.1s; animation-duration: 3.9s; }
+    :global(.js) .fleet.asleep .boat { animation-play-state: paused; }
+    :global(.js) .fleet .name { position: absolute; left: 48%; top: 84%; translate: -50% 0; white-space: nowrap; }
+    :global(.js) .fleet .name strong { font-size: 1em; }
+    /* where he used it: shown for the boat under the mouse or finger, which has to touch the boat itself */
+    :global(.js) .fleet .boat::after { content: ''; position: absolute; inset: 0; clip-path: polygon(32% 0, 53% 3%, 98% 52%, 98% 62%, 88% 82%, 0 82%, 0 60%, 12% 58%); pointer-events: auto; }
+    :global(.js) .fleet .name > span { font-size: .8em; opacity: 0; transition: opacity .2s; }
+    :global(.js) .fleet li:hover .name > span { opacity: 1; }
+  }
+  @keyframes bob { from { transform: rotate(-1.3deg); } to { transform: translateY(2px) rotate(1.5deg); } }
+</style>

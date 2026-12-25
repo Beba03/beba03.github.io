@@ -1,0 +1,73 @@
+---
+import Signs from '../assets/hero/signs.svg';
+import { person } from '../data/site';
+
+/* The name opens as an inscription. Every letter runs through Egyptian signs at its own pace, slower towards the end. The
+   last one is the sign for its own sound, and that turns into the letter, the way the signs in the corner mark do. */
+const START = 0.1;
+const words = [
+  [
+    { letter: 'M', pace: 0.075, signs: 'eye pyramid water star m' },
+    { letter: 'o', pace: 0.1, signs: 'life sun y town w' },
+    { letter: 'h', pace: 0.065, signs: 'pyramid good w mi sun life h' },
+    { letter: 'a', pace: 0.12, signs: 'star i eye good a' },
+    { letter: 'm', pace: 0.085, signs: 'sun a star life water m' },
+    { letter: 'e', pace: 0.07, signs: 'stable h town w good pyramid y i' },
+    { letter: 'd', pace: 0.105, signs: 'eye mi star q d' },
+  ],
+  [
+    { letter: 'E', pace: 0.09, signs: 'good water sun life i' },
+    { letter: 'l', pace: 0.066, signs: 'i h good stable power life l' },
+    { letter: 'F', pace: 0.11, signs: 'star eye town stable f' },
+    { letter: 'e', pace: 0.078, signs: 'water life sun h y w i', kern: -0.03 },
+    { letter: 'k', pace: 0.093, signs: 'mi star a good town q' },
+    { letter: 'y', pace: 0.11, signs: 'pyramid life w sun h y', kern: 0.015 },
+  ],
+];
+
+/** When each sign comes and for how long it stays, and when the letter follows. A sign leaves while the next one comes. */
+function timing(pace: number, names: string[]) {
+  const at = (i: number) => START + pace * (i + (0.35 * i * i) / names.length);
+  const round = (seconds: number) => `${Math.round(seconds * 1000)}ms`;
+  return {
+    signs: names.map((name, i) => ({ name, style: `--in: ${round(at(i))}; --long: ${round((at(i + 1) - at(i)) / 0.7)}` })),
+    letter: `--in: ${round(at(names.length))}`,
+  };
+}
+---
+
+<h1 aria-label={person.name}>
+  <Signs class="store" aria-hidden="true" />
+  {words.map((word) => [
+    <span class="word" aria-hidden="true">{word.map(({ letter, pace, signs, kern }) => {
+      const time = timing(pace, signs.split(' '));
+      return <span class="slot" style={kern && `margin-left: ${kern}em`}><span class="letter" style={time.letter}>{letter}</span>{time.signs.map(({ name, style }) => <svg class="sign" style={style}><use href={`#run-${name}`} /></svg>)}</span>;
+    })}</span>,
+    ' ',
+  ])}
+</h1>
+
+<style>
+  h1 { display: flex; justify-content: space-between; padding-top: .7em; font-size: .414em; white-space: nowrap; }
+  .store { position: absolute; width: 0; height: 0; }
+  .slot { position: relative; display: inline-block; }
+  .letter { display: inline-block; }
+  /* as high as a capital, and as wide as its letter: each sign fits itself into that */
+  .sign { position: absolute; inset: -.04em -1em 0; margin: auto; width: max(100% + .06em, .4em); height: .74em; fill: currentColor; opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sign { animation: pass var(--long) var(--in) linear backwards; }
+    .letter { animation: land .35s var(--in) var(--ease) backwards; }
+  }
+  @keyframes pass {
+    0% { opacity: 0; transform: translateY(.1em); animation-timing-function: var(--ease); }
+    30%, 70% { opacity: 1; transform: none; animation-timing-function: ease; }
+    100% { opacity: 0; transform: translateY(-.1em); }
+  }
+  @keyframes land { from { opacity: 0; transform: translateY(.1em); } }
+
+  /* Tall screens: two lines, and the second is as wide as the first. */
+  @media (max-aspect-ratio: 4/5) {
+    h1 { flex-direction: column; justify-content: start; padding-top: 0; font-size: .39em; line-height: .9; }
+    .word:last-child { font-size: 1.48em; line-height: .88; }
+  }
+</style>

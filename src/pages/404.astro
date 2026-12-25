@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found, Mohamed ElFeky" description="This page does not exist.">
+  <section>
+    <h1>Nothing here but sand</h1>
+    <p>This page doesn’t exist, or it has moved</p>
+    <a class="button" href="/">Go to the homepage</a>
+  </section>
+</Base>
+
+<style>
+  section { min-height: 100svh; padding-inline: var(--gutter); display: grid; align-content: center; justify-items: start; gap: 1.5rem; }
+  h1 { font-size: clamp(3rem, 10vw, 8rem); max-width: 10ch; }
+</style>

@@ -1,0 +1,90 @@
+:root {
+  --ink: #14100b;
+  --sand: #eab85e;
+  --stone: #fcf0d3;
+  --clay: #ebcd8b;
+  --red: #8f2d14;
+  --nile: #0f3d33;
+  --font: 'Jost Variable', 'Century Gothic', system-ui, sans-serif;
+  --text-m: 1.0625rem;
+  --text-l: 1.25rem;
+  --text-xl: clamp(2.5rem, 3.9vw, 3.5rem);
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --section: clamp(5rem, 10vw, 8rem);
+  /* corners: controls and inner blocks, then cards and panels */
+  --r-s: 8px;
+  --r-m: 12px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+/* the mouse pointer is a small dark pyramid on its side, and turns gold over anything you can click */
+html { cursor: url('../assets/cursor/arrow.svg') 3 3, default; scroll-behavior: smooth; scroll-padding-top: 1rem; -webkit-text-size-adjust: 100%; }
+a, button { cursor: url('../assets/cursor/arrow-gold.svg') 3 3, pointer; }
+body {
+  margin: 0; color: var(--ink); font: 500 var(--text-m)/1.6 var(--font); overflow-x: clip;
+  /* real grains seen from above, over the soft unevenness of the ground */
+  background: url('../assets/desert/ground.webp') 0 0 / 1500px, var(--sand) url('../assets/desert/sand.avif') 0 0 / 512px;
+}
+main { position: relative; z-index: 0; overflow-x: clip; }
+.wind { position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none; }
+.sand-cover { position: absolute; z-index: 2; max-width: none; pointer-events: none; }
+/* One plain typeface for everything; its pointed M repeats the tip of the pyramid. Two weights: 500 to read, 700 for names, titles and buttons. */
+h1, h2, h3 { font-weight: 700; letter-spacing: -.02em; line-height: 1; margin: 0; text-wrap: balance; }
+h4 { font: 700 var(--text-l)/1.4 var(--font); margin: 0; text-wrap: balance; }
+strong { font-weight: 700; }
+::selection { background: var(--ink); color: var(--stone); }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+.wrap { width: 100%; max-width: 1360px; margin-inline: auto; padding-inline: var(--gutter); }
+.big { font-size: clamp(3rem, 5.6vw, 5rem); }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+.button {
+  display: inline-flex; align-items: center; min-height: 48px; padding: .5rem 1.25rem; border-radius: var(--r-s);
+  background: var(--ink); color: var(--stone); border: 2px solid var(--ink);
+  font: 700 var(--text-m)/1.2 var(--font); text-decoration: none; transition: background .2s, border-color .2s, color .2s, translate .35s var(--ease), scale .2s;
+}
+.button:active { scale: .97; }
+.button:hover { background: var(--red); border-color: var(--red); }
+.button.quiet { background: transparent; color: var(--ink); }
+.button.quiet:hover { background: var(--ink); border-color: var(--ink); color: var(--stone); }
+/* Line icons: one size and one line weight everywhere. */
+.icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75px; stroke-linecap: round; stroke-linejoin: round; }
+.icon path { vector-effect: non-scaling-stroke; }
+html:not(.js) .needs-js { display: none; }
+.site-head {
+  position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1.25rem var(--gutter); font-weight: 700;
+}
+.site-head nav { display: flex; gap: 1.5rem; }
+.site-head nav a { text-decoration: none; padding-block: .5rem; }
+.site-head nav a:hover { text-decoration: underline; }
+/* The mark: his name, m-h-m-d, in the ring ancient Egyptians drew around names. Point at it and the signs turn into letters. */
+.mark { border-radius: 24px; }
+.mark svg { display: block; height: 44px; width: auto; }
+.mark .letter { fill: #f0c566; font-size: 21px; text-anchor: middle; dominant-baseline: central; opacity: 0; translate: 0 7px; }
+.mark :is(.sign, .letter) { transition: opacity .2s, translate .35s var(--ease); }
+.mark :is(g, text):nth-of-type(2) { transition-delay: 40ms; }
+.mark :is(g, text):nth-of-type(3) { transition-delay: 80ms; }
+.mark :is(g, text):nth-of-type(4) { transition-delay: .12s; }
+.mark:focus-visible .sign { opacity: 0; translate: 0 -7px; }
+.mark:focus-visible .letter { opacity: 1; translate: 0 0; }
+@media (hover: hover) and (pointer: fine) {
+  .mark:hover .sign { opacity: 0; translate: 0 -7px; }
+  .mark:hover .letter { opacity: 1; translate: 0 0; }
+}
+@media (max-width: 480px) {
+  .mark svg { height: 38px; }
+  .site-head nav { gap: 1rem; }
+}
+@media (max-width: 380px) {
+  .mark svg { height: 32px; }
+  .site-head { gap: .5rem; font-size: .9375rem; }
+  .site-head nav { gap: .75rem; }
+}
+.skip { position: absolute; left: 1rem; top: -5rem; z-index: 10; background: var(--ink); color: var(--stone); padding: .75rem 1rem; border-radius: var(--r-s); }
+.skip:focus { top: 1rem; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}

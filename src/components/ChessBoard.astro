@@ -1,0 +1,26 @@
+---
+import replay from '../data/chess-replay.json';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/chess/*.webp', { eager: true });
+const src = (name: string) => files[`../assets/chess/${name}.webp`].default.src;
+const left = (square: string) => (square.charCodeAt(0) - 97) * 12.5;
+const top = (square: string) => (8 - Number(square[1])) * 12.5;
+---
+
+<span class="board" role="img" aria-label="Chess board replaying a short game that ends in checkmate">
+  <span class="mark"></span><span class="mark"></span>
+  {replay.pieces.map(([name, square]) => (
+    <img class="piece" src={src(name)} alt="" width="150" height="150" loading="lazy" draggable="false" style={`left:${left(square)}%;top:${top(square)}%`} />
+  ))}
+</span>
+
+<style>
+  /* Colours are the ones used in the Java app. */
+  .board {
+    position: absolute; inset: 5%; display: block;
+    background: repeating-conic-gradient(rgb(115 148 85) 0 25%, rgb(230 235 208) 0 50%) 0 0 / 25% 25%;
+  }
+  .piece, .mark { position: absolute; width: 12.5%; height: 12.5%; }
+  .piece { padding: .5%; z-index: 1; }
+  .mark { background: rgb(246 226 90 / .55); visibility: hidden; }
+</style>

@@ -1,0 +1,245 @@
+---
+import '@fontsource/rakkas/arabic-400.css';
+import arabicFont from '@fontsource/rakkas/files/rakkas-arabic-400-normal.woff2?url';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Name from '../components/Name.astro';
+import ScreenReel from '../components/ScreenReel.astro';
+import Flow from '../components/Flow.astro';
+import Nile from '../components/Nile.astro';
+import Contact from '../components/Contact.astro';
+import pyramid from '../assets/hero/pyramid.webp';
+import horizon from '../assets/hero/horizon.webp';
+import farEast from '../assets/hero/far-east.webp';
+import farWest from '../assets/hero/far-west.webp';
+import { person, projects } from '../data/site';
+---
+
+<Base title="Mohamed ElFeky, Software Engineer" description={person.intro}>
+  <link slot="head" rel="preload" href={arabicFont} as="font" type="font/woff2" crossorigin />
+  <section class="hero">
+    <div class="sky" aria-hidden="true">
+      <div class="clouds high"></div>
+      <div class="clouds low"></div>
+      <div class="flock">
+        {[0, 1, 2, 3, 4].map(() => (
+          <span class="bird">{['left', 'right'].map((side) => <svg class={side} viewBox="0 0 20 12"><path d="M20.5 6.7C19.2 6.7 18.3 6.6 17.3 6.2 15.2 5.3 13.2 4.1 10.7 3.9 7 3.6 3.2 5 .1 7.5 3.8 6.4 7.2 6.1 10.4 6.7 13.1 7.2 15 8.3 16.8 9.1 17.7 10.8 19 11.6 20.5 11.6Z" /></svg>)}</span>
+        ))}
+      </div>
+    </div>
+    <div class="beyond" aria-hidden="true">
+      <Image class="west" src={farWest} alt="" widths={[140, 280, 420]} sizes="8rem" loading="eager" />
+      <Image class="east" src={farEast} alt="" widths={[330, 660, 990]} sizes="(max-aspect-ratio: 4/5) 32vw, min(11vw, 24rem)" loading="eager" />
+    </div>
+    <Image class="far" src={horizon} alt="" widths={[1400, 2000, 2800]} sizes="max(100vw, 1100px)" loading="eager" />
+    <div class="scene">
+      <Name />
+      <div class="front">
+        <Image class="pyramid" src={pyramid} alt="" quality={84} fetchpriority="high" loading="eager" widths={[760, 1200, 1700, 2200]} sizes="(max-aspect-ratio: 4/5) 138vw, 74vw" />
+        <p class="arabic" lang="ar" dir="rtl">محمد الفقى</p>
+      </div>
+    </div>
+    <div class="hero-foot">
+      <div>
+        <p class="role">{person.role}, {person.location}</p>
+        <p class="intro">{person.intro}</p>
+      </div>
+      <div class="actions">
+        <a class="button" href="#projects">See my projects</a>
+        <a class="button quiet" href={`mailto:${person.email}`}>Email me</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="wrap" aria-labelledby="projects-title">
+    <h2 id="projects-title" class="big">Projects</h2>
+    {projects.map((project, i) => (
+      <article>
+        <div class:list={['project', { flip: i % 2 === 1, compact: project.chess }]}>
+          <div class="visual">
+            <ScreenReel project={project} wind={i % 2 === 1 ? 'left' : 'right'} />
+          </div>
+          <div class="text">
+            <h3 id={`${project.slug}-name`}>{project.name}</h3>
+            <p>{project.summary}</p>
+            <ul class="tech" role="list">
+              {project.tech.map((item) => <li>{item.icon && <Image src={item.icon} alt="" width={22} densities={[1, 1.5, 2, 3]} quality={95} />}{item.name}</li>)}
+            </ul>
+            <div class="actions">
+              <button class="button expand needs-js" type="button" aria-expanded="false" aria-controls={`${project.slug}-details`} aria-describedby={`${project.slug}-name`}>
+                <span>How I built it</span>
+                <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5 8 10.5l5-5" /></svg>
+              </button>
+              {project.repo && <a class="button quiet" href={project.repo} target="_blank" rel="noopener" aria-label={`GitHub: ${project.name}`}>GitHub</a>}
+            </div>
+          </div>
+        </div>
+        <div class="panel" id={`${project.slug}-details`}>
+          <div class="fold">
+            <div class="sheet">
+              <div class="details">
+                {project.detail.map((part) => <section><h4>{part.heading}</h4><p>{part.body}</p></section>)}
+              </div>
+              <div class="flows">{project.flows.map((flow) => <Flow {...flow} />)}</div>
+            </div>
+          </div>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <Nile />
+  <Contact />
+
+  <a class="contact-float away" href="#contact">
+    <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5h15v10.5h-15zM3 5.5l7 5.5 7-5.5" /></svg>
+    <span>Contact</span>
+  </a>
+</Base>
+
+<style>
+  /* Everything in the scene is sized in em, so the name, the pyramid and the calligraphy always keep their places. */
+  .hero {
+    --em: min(80vw / 3.6, (100svh - 17rem) / 1.8); /* a tenth of the width stays free on each side, for the far pyramids */
+    --top: 5.5rem;
+    --horizon: calc(var(--top) + var(--em) * .64); /* the name stands on it */
+    position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between;
+    padding: var(--top) var(--gutter) clamp(1.5rem, 4vh, 3rem);
+  }
+  /* A calm sky: light from the upper left, thin clouds that hardly seem to move, and a few birds. Far dunes turn into the page's own sand. */
+  .sky {
+    position: absolute; inset: 0 0 auto; height: calc(var(--horizon) + 8px); z-index: -2; overflow: hidden;
+    background: radial-gradient(75% 130% at 6% 0, #fbe7b8, transparent), linear-gradient(#e3a650, #efc277 55%, #f7d699);
+  }
+  .clouds { position: absolute; left: -1800px; right: 0; background: 0 0 / 1800px auto repeat-x; }
+  .clouds.high { top: 0; height: 414px; background-image: url('../assets/hero/clouds-high.webp'); }
+  .clouds.low { bottom: -40px; height: 378px; background-image: url('../assets/hero/clouds-low.webp'); }
+  /* The crest of the dunes meets the sky at the horizon. No `translate` here: GSAP would take it over when the mouse moves, and the dunes would drop. */
+  .far {
+    --wide: max(100%, 1100px);
+    position: absolute; left: min(0px, 50% - 550px); top: var(--horizon); z-index: -2; width: var(--wide); max-width: none; height: auto;
+    margin-top: calc(var(--wide) * -.0475); pointer-events: none;
+  }
+  /* Far pyramids on the horizon, on both sides of the name: each in the middle of the room that is left there. */
+  .beyond {
+    --room: calc(50% - 1.8 * var(--em));
+    position: absolute; inset: 0 0 auto; height: calc(var(--horizon) + 10px); z-index: -2; pointer-events: none;
+  }
+  .beyond img { position: absolute; bottom: 0; width: var(--wide); max-width: none; height: auto; }
+  .east { --wide: min(11%, var(--room) * .78, 24rem); right: calc((var(--room) - var(--wide)) / 2); }
+  .west { --wide: min(3.4%, var(--room) * .5, 8rem); left: calc((var(--room) - var(--wide)) / 2); }
+  .flock { position: absolute; left: 0; top: 30%; width: 180px; height: 90px; translate: 62vw 0; }
+  .bird { position: absolute; width: 32px; fill: #4a2c0e; }
+  /* Both wings lie on the left half and turn about the middle of the body. The right one is mirrored there too, so they always meet. */
+  .bird svg { position: absolute; left: 0; top: 0; width: 50%; overflow: visible; transform-origin: 100% 70%; }
+  .bird .right { scale: -1 1; }
+  .bird:nth-child(1) { left: 0; top: 30px; }
+  .bird:nth-child(2) { left: 44px; top: 12px; width: 27px; --beat: -.9s; }
+  .bird:nth-child(3) { left: 52px; top: 52px; width: 27px; --beat: -2.6s; }
+  .bird:nth-child(4) { left: 94px; top: 0; width: 22px; --beat: -4.1s; }
+  .bird:nth-child(5) { left: 112px; top: 66px; width: 22px; --beat: -5.5s; }
+  .scene { position: relative; width: 3.6em; height: 1.8em; margin-inline: auto; font-size: var(--em); }
+  .front { --wide: 3.3; position: absolute; left: .45em; top: .1em; width: calc(var(--wide) * 1em); pointer-events: none; }
+  .pyramid { display: block; width: 100%; height: auto; }
+  /* The name again, in Arabic: as flat and dark as the English, low on the pyramid but clear of its foot. The letters climb
+     far above their line, so the space over them keeps the whole name inside the box, and in the middle of it. */
+  .arabic {
+    position: absolute; left: 45.7%; top: 69%; translate: -50% -50%; padding: .5em .06em 0;
+    font: calc(var(--wide) * .125em)/1 'Rakkas', var(--font); word-spacing: -.05em; white-space: nowrap;
+  }
+  .hero-foot { position: relative; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem 3rem; }
+  .hero-foot > :first-child { max-width: 52rem; }
+  .role { font-weight: 700; font-size: clamp(1.5rem, 2.25vw, 2rem); line-height: 1.3; margin-bottom: .25rem; }
+  .intro { font-size: clamp(1.1875rem, 1.55vw, 1.4375rem); line-height: 1.5; }
+  @media (prefers-reduced-motion: no-preference) {
+    .clouds.high { animation: drift 360s linear infinite; }
+    .clouds.low { animation: drift 480s linear infinite; }
+    .flock { animation: cross 150s linear infinite -33s; }
+    .bird svg { animation: flap 7s ease-in-out var(--beat, 0s) infinite; }
+    :global(.asleep) :is(.clouds, .flock, .bird svg) { animation-play-state: paused; }
+    /* One entrance: the pyramid settles by a few pixels, the name runs through its signs, and the Arabic is written right to left. */
+    .pyramid { animation: settle 1.1s var(--ease) backwards; }
+    .arabic { -webkit-mask: linear-gradient(to left, #000 45%, transparent 55%) 100% 0 / 240% 100%; mask: linear-gradient(to left, #000 45%, transparent 55%) 100% 0 / 240% 100%; animation: write 1s .35s cubic-bezier(.45, .05, .3, 1) backwards; }
+    .hero-foot { animation: rise .6s .5s var(--ease) backwards; }
+  }
+  @keyframes drift { to { transform: translateX(1800px); } }
+  @keyframes cross { from { translate: 104vw 40px; } 45% { translate: 55vw -10px; } to { translate: -200px 26px; } }
+  /* two slow beats, then a long glide */
+  @keyframes flap { 0%, 15%, 30%, 100% { transform: rotate(6deg); } 7.5%, 22.5% { transform: rotate(-14deg) scaleY(.92); } 65% { transform: rotate(3deg); } }
+  @keyframes settle { from { opacity: .02; transform: translateY(10px); } 45% { opacity: 1; } }
+  @keyframes write { from { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+  @keyframes rise { from { opacity: .02; transform: translateY(6px); } }
+
+  #projects { padding-top: var(--section); }
+  .project {
+    display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4.5rem);
+    align-items: center; margin-top: var(--section);
+  }
+  article:first-of-type .project { margin-top: clamp(2.5rem, 4.5vw, 4rem); } /* closer to the title than the projects are to each other */
+  .project.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); }
+  .project.flip .visual { order: 2; }
+  .project.compact { grid-template-columns: minmax(0, 520px) minmax(0, 1fr); }
+  h3 { font-size: var(--text-xl); }
+  .text p { margin-top: 1rem; font-size: var(--text-l); line-height: 1.5; max-width: 28rem; }
+  .tech { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
+  .tech li { display: inline-flex; align-items: center; gap: .5rem; }
+  .tech :global(img) { width: 22px; height: 22px; object-fit: contain; }
+  .expand svg { margin-left: .5rem; transition: transform .5s var(--ease); }
+  .expand[aria-expanded='true'] svg { transform: rotate(180deg); }
+
+  /* Closed only when scripts can open it again. */
+  .panel { display: grid; grid-template-rows: 1fr; }
+  .fold { min-height: 0; overflow: hidden; }
+  .sheet { margin-top: 2.5rem; padding: clamp(1.25rem, 4vw, 3rem); background: var(--stone); border-radius: var(--r-m); }
+  .details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(2rem, 6vw, 5rem); }
+  h4 { margin-bottom: .25rem; }
+  .flows { margin-top: 3rem; }
+  :global(.js) .panel { grid-template-rows: 0fr; transition: grid-template-rows .5s var(--ease); }
+  :global(.js) .panel.open { grid-template-rows: 1fr; }
+  :global(.js) .fold { visibility: hidden; transition: visibility 0s .5s; }
+  :global(.js) .panel.open .fold { visibility: visible; transition-delay: 0s; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .sheet { transform: translateY(-24px); transition: transform .5s var(--ease); }
+    :global(.js) .panel.open .sheet { transform: none; }
+    :global(.js) .panel :is(.details section, .flows :global(li)) { opacity: 0; translate: 0 12px; transition: opacity .2s, translate .2s; }
+    :global(.js) .panel.open :is(.details section, .flows :global(li)) { opacity: 1; translate: 0 0; transition: opacity .5s, translate .5s var(--ease); }
+    .panel.open .details section:nth-child(1) { transition-delay: .06s; }
+    .panel.open .details section:nth-child(2) { transition-delay: .12s; }
+    .panel.open .details section:nth-child(3) { transition-delay: .18s; }
+    .panel.open .details section:nth-child(4) { transition-delay: .24s; }
+    .panel.open .flows :global(li:nth-child(1)) { transition-delay: .18s; }
+    .panel.open .flows :global(li:nth-child(2)) { transition-delay: .24s; }
+    .panel.open .flows :global(li:nth-child(3)) { transition-delay: .3s; }
+    .panel.open .flows :global(li:nth-child(4)) { transition-delay: .36s; }
+  }
+
+  .contact-float {
+    position: fixed; right: clamp(1rem, 2.5vw, 2rem); bottom: clamp(1rem, 2.5vw, 2rem); z-index: 6;
+    display: inline-flex; align-items: center; gap: .5rem; min-height: 48px; padding: 0 1.25rem 0 1rem; border-radius: var(--r-s);
+    background: var(--stone); color: var(--ink); font-weight: 700; text-decoration: none;
+    box-shadow: 0 8px 20px -10px rgb(66 34 10 / .45), 0 0 0 1px rgb(66 34 10 / .18);
+    transition: opacity .3s, visibility .3s, translate .35s var(--ease), background .2s, color .2s;
+  }
+  .contact-float:hover { background: var(--ink); color: var(--stone); }
+  :global(html:not(.js)) .contact-float { display: none; } /* it could not step aside for other buttons */
+  :global(.js) .contact-float.away { opacity: 0; visibility: hidden; translate: 0 12px !important; }
+
+  @media (max-width: 900px) {
+    .project, .project.flip, .project.compact { grid-template-columns: minmax(0, 1fr); }
+    .project.flip .visual { order: 0; }
+  }
+  @media (max-width: 600px) {
+    .contact-float { width: 48px; height: 48px; padding: 0; justify-content: center; }
+    .contact-float span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+  /* Tall screens: the name takes two lines and the tip of the pyramid touches the second. The horizon lies below them, so the far pyramids stand under the letters. */
+  @media (max-aspect-ratio: 4/5) {
+    .hero { --em: min((100vw - 2 * var(--gutter)) / 1.76, (100svh - 21rem) / 2.15); --top: 5.5rem; --horizon: calc(var(--top) + var(--em) * 1.06); }
+    .hero .actions { margin-top: 0; }
+    .scene { width: 1.76em; height: 2.15em; }
+    .front { --wide: 2.7; left: -.46em; top: .64em; }
+    .east { --wide: calc(.5 * var(--em)); right: 12%; }
+    .west { --wide: calc(.17 * var(--em)); left: 13%; }
+  }
+  @media (max-width: 760px) { .details { grid-template-columns: minmax(0, 1fr); } }
+</style>
